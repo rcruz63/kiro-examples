@@ -50,3 +50,17 @@ Move to the design phase
 - Generate coding standards for game development including entity-component patterns, game loop structure, and memory management.
 - Create steering file with Canvas API patterns, animation frame handling, and efficient collision detection algorithms.
 - Generate game architecture standards with modular systems, event handling patterns, and state management for Flappy Kiro.
+
+## Create visual guidelines
+
+- Create `.kiro/steering/visual-design.md` with sprite rendering patterns, animation systems, and particle effect guidelines.
+- Generate visual design steering with Ghosty character animations, wall textures, and background parallax effects.
+- Create steering file with Canvas drawing optimization, sprite atlas usage, and visual feedback patterns.
+- Generate audio-visual steering with sound effect integration, screen shake mechanics, and UI animation patterns.
+
+# Create game domain knowledge
+
+- Create `.kiro/steering/flappy-kiro-domain.md` with game state management, score persistence, and difficulty progression patterns.
+- Generate Flappy Kiro domain steering with obstacle generation rules, gap sizing algorithms, and progressive speed increases.
+- Create steering file with game session management, high score tracking, and restart functionality patterns.
+- Generate domain steering with Ghosty behavior patterns, wall collision responses, and game over state handling.

@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "name": "Commit Implementation Changes",
+  "description": "Looks at the current Git diff, generates a descriptive commit message that summarizes the changes and highlights the end of the implementation phase, then commits all staged/unstaged changes.",
+  "version": "1",
+  "when": {
+    "type": "agentStop"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Look at the current Git diff, generate a descriptive commit message that summarizes the changes and highlights the end of the implementation phase, then commit all staged/unstaged changes."
+  },
+  "workspaceFolderName": "kiro-introduction",
+  "shortName": "commit-implementation-changes"
+}
