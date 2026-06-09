@@ -25,57 +25,74 @@ Flappy Kiro is a retro endless-scroller delivered as a **single `index.html`** f
 
 ## Configuration
 
-All tuneable numerical values live in a single `CONFIG` object declared at the top of the script block, before any subsystem code. No magic numbers appear anywhere else in the codebase — every subsystem reads from `CONFIG`.
+All tuneable numerical values are stored in `game-config.json` at the project root and loaded at startup. Inside the game script, the parsed JSON is merged into a `CONFIG` object that every subsystem reads. No magic numbers appear anywhere else in the codebase.
 
-```javascript
-const CONFIG = {
-  // Canvas
-  WIDTH:                480,
-  HEIGHT:               640,
-  SCORE_BAR_HEIGHT:     40,
-  BG_COLOR:             '#87CEEB',
-  PIPE_COLOR:           '#4CAF50',
+### game-config.json
 
-  // Physics
-  GRAVITY:              0.5,    // units/frame²
-  FLAP_VELOCITY:       -8,      // units/frame (upward impulse)
-  TERMINAL_VELOCITY:    10,     // units/frame (downward cap)
-  ROTATION_UP:         -25,     // degrees on flap
-  ROTATION_DOWN_MAX:    90,     // degrees maximum nose-down
-  ROTATION_SPEED:       3,      // degrees/frame while falling
-
-  // Pipes
-  PIPE_WIDTH:           52,     // px
-  GAP_SIZE:             140,    // px
-  SPAWN_INTERVAL:       90,     // frames between pipe spawns
-  INITIAL_SPEED:        3,      // units/frame
-  SPEED_INCREMENT:      0.4,    // added every 5 points
-  MAX_SPEED:            8,      // units/frame cap
-
-  // Collision
-  HITBOX_RADIUS:        10,     // px (circle, smaller than sprite)
-  INVINCIBILITY_FRAMES: 90,     // grace period at session start
-
-  // VFX
-  PARTICLE_LIFE:        20,     // frames
-  SCORE_INDICATOR_LIFE: 30,     // frames
-  SHAKE_FRAMES:         12,     // frames
-  SHAKE_MAGNITUDE:      8,      // px max offset
-
-  // Audio
-  MUSIC_VOLUME:         0.4,    // 0–1
-
-  // Game loop
-  FRAME_DURATION:       1000 / 60,  // ms per logical frame (~16.67ms)
-};
+```json
+{
+  "canvas":    { "width": 480, "height": 640, "scoreBarHeight": 40,
+                 "bgColor": "#87CEEB", "pipeColor": "#4CAF50" },
+  "physics":   { "gravity": 800, "flapVelocity": -300, "terminalVelocity": 600,
+                 "rotationUp": -25, "rotationDownMax": 90, "rotationSpeed": 180 },
+  "pipes":     { "width": 52, "gapSize": 140, "spacing": 350,
+                 "initialSpeed": 120, "speedIncrement": 15, "maxSpeed": 300,
+                 "speedMilestone": 5 },
+  "collision": { "hitboxRadius": 10, "invincibilityDuration": 1.5 },
+  "vfx":       { "particleLifeDuration": 0.33, "scoreIndicatorDuration": 0.5,
+                 "shakeDuration": 0.2, "shakeMagnitude": 8 },
+  "audio":     { "musicVolume": 0.4 },
+  "gameLoop":  { "targetFps": 60 }
+}
 ```
 
-### Why a single CONFIG object
+### Loading and flattening into CONFIG
 
-- **One place to tune** — changing feel (gravity, flap strength, pipe speed) never requires hunting through game logic.
-- **Swappable difficulty profiles** — a `CONFIG_HARD` object can override selected values and be applied in one line: `Object.assign(CONFIG, CONFIG_HARD)`.
-- **Serialisable** — the entire config can be JSON-stringified for save/share/debug purposes.
-- **No separate file needed** — since delivery is a single `index.html`, a separate `config.js` would add complexity for no benefit.
+```javascript
+const CONFIG = {};   // populated at startup
+
+async function loadConfig() {
+  const res  = await fetch('game-config.json');
+  const json = await res.json();
+  // Flatten nested sections into a single CONFIG namespace
+  Object.assign(CONFIG, json.canvas, json.physics, json.pipes,
+                        json.collision, json.vfx, json.audio, json.gameLoop);
+  // Derive computed values
+  CONFIG.FRAME_DURATION = 1000 / CONFIG.targetFps;  // ms per logical frame
+}
+```
+
+### Time-based physics
+
+All physics values use **real-time units** (px/s, px/s²) rather than per-frame units. The game loop passes `dt` (delta time in seconds) to every subsystem:
+
+```javascript
+// Per logical frame inside the fixed-timestep accumulator:
+const dt = CONFIG.FRAME_DURATION / 1000;  // seconds (1/60 ≈ 0.01667)
+
+// Physics_Engine:
+vy  += CONFIG.gravity * dt;                        // px/s
+vy   = Math.min(vy, CONFIG.terminalVelocity);      // cap at 600 px/s
+y   += vy * dt;                                    // px
+
+// On flap:
+vy   = CONFIG.flapVelocity;                        // −300 px/s
+
+// Rotation while falling:
+rotation += CONFIG.rotationSpeed * dt;             // degrees/s → degrees/frame
+rotation  = Math.min(rotation, CONFIG.rotationDownMax);
+
+// Pipe scroll:
+pipe.x -= CONFIG.initialSpeed * dt;               // px/s → px/frame
+```
+
+This means the game behaves identically at any frame rate — a 30 FPS device and a 120 FPS device produce the same trajectory.
+
+### Why a separate JSON file
+
+- **Edit without touching code** — tweak gravity or gap size in the JSON and reload; no script changes needed.
+- **Swappable difficulty profiles** — a `game-config-hard.json` can be loaded instead with one URL change.
+- **Time-based units are frame-rate independent** — 800 px/s² feels the same at 30 FPS or 120 FPS; frame-based values do not.
 
 ---
 
@@ -146,7 +163,8 @@ AssetLoader
   .load() → Promise<AssetMap>
   
 AssetMap {
-  ghostyImage: HTMLImageElement | null
+  ghostySheet: HTMLImageElement | null   // 224×32 spritesheet (7 frames)
+  ghostyImage: HTMLImageElement | null   // fallback single-frame sprite
   jumpSound:   AudioBuffer | null
   scoreSound:  AudioBuffer | null
   gameOverSound: AudioBuffer | null
@@ -154,19 +172,33 @@ AssetMap {
 }
 ```
 
-**Strategy**: Uses `Promise.allSettled()` so a single failed fetch never blocks the rest. Each failed asset is logged to `console.error` with its path and reason, then stored as `null` in the `AssetMap`. All subsystems check for `null` before use.
+**Strategy**: Uses `Promise.allSettled()` so a single failed fetch never blocks the rest. Each failed asset is logged to `console.error` with its path and reason, then stored as `null` in the `AssetMap`. All subsystems check for `null` before use. The Renderer uses `ghostySheet` if available, falls back to `ghostyImage`, then falls back to a white circle.
 
 ### Physics_Engine
 
-Pure function — takes current state, returns next state. No side effects.
+Pure function — takes current state and `dt` (delta time in seconds), returns next state. No side effects.
 
 ```
 PhysicsEngine.update(ghosty: GhostyState, dt: number) → GhostyState
+PhysicsEngine.applyFlap(ghosty: GhostyState)          → GhostyState
 ```
 
-All physics values are read from `CONFIG` (see Configuration section). No constants are defined locally in this subsystem.
+All physics values are read from `CONFIG` (see Configuration section). Time-based integration:
 
-**Euler integration**: `vy += CONFIG.GRAVITY; y += vy;` — called once per logical frame. Sub-frame interpolation is handled by the Renderer (see below).
+```javascript
+// Per frame:
+vy      += CONFIG.gravity * dt;
+vy       = Math.min(vy, CONFIG.terminalVelocity);
+prevY    = y;
+y       += vy * dt;
+rotation = (vy > 0)
+  ? Math.min(rotation + CONFIG.rotationSpeed * dt, CONFIG.rotationDownMax)
+  : rotation;
+
+// On flap:
+vy       = CONFIG.flapVelocity;   // −300 px/s
+rotation = CONFIG.rotationUp;     // −25 degrees
+```
 
 ### Input_Handler
 
@@ -195,7 +227,14 @@ Draw order:
   2. clouds (parallax layers, semi-transparent)
   3. pipe pairs (green rectangles)
   4. ghost trail particles
-  5. Ghosty sprite (interpolated position, rotated; 50% opacity if invincible)
+  5. Ghosty sprite — select frame from spritesheet (assets/ghosty-sheet.png) based on state:
+       Idle_State:    loop frames 0-2 at 8 FPS
+       Flap input:    play frames 3-4 once at 24 FPS, then return to idle/falling
+       Falling:       frame 0 + progressive rotation from Physics_Engine
+       Death flash:   frame 5 (white/startled) during flashFrames counter
+       Death tumble:  frame 6 (spinning) during deathAnimFrames counter
+     Fallback: ghosty.png single frame, or white circle (radius 16px) if both null
+     50% opacity while invincible (invincibilityFrames > 0)
   6. "+1" score indicators
   7. score bar (bottom strip, monospace font)
   8. overlay: start screen | pause screen | game over screen (if applicable)
@@ -218,9 +257,9 @@ CollisionDetector.checkBounds(ghosty)        → 'ceiling' | 'floor' | null
 Ghosty's collision shape is a circle centred on the sprite's visual centre:
 
 ```
-ghosty.cx = ghosty.x + spriteWidth  / 2   // horizontal centre (fixed)
-ghosty.cy = ghosty.y + spriteHeight / 2   // vertical centre (moves)
-r         = CONFIG.HITBOX_RADIUS           // 10 px
+ghosty.cx = ghosty.x + spriteWidth  / 2   // horizontal centre (fixed, 16px)
+ghosty.cy = ghosty.y + spriteHeight / 2   // vertical centre (moves, 16px)
+r         = CONFIG.hitboxRadius            // 12 px
 ```
 
 The circle is intentionally smaller than the sprite to give the player forgiving, skill-rewarding collision.

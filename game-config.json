@@ -1,0 +1,50 @@
+{
+  "_comment": "All physics values are time-based. Distances in px, velocities in px/s, accelerations in px/s².",
+
+  "canvas": {
+    "width": 480,
+    "height": 640,
+    "scoreBarHeight": 40,
+    "bgColor": "#87CEEB",
+    "pipeColor": "#4CAF50"
+  },
+
+  "physics": {
+    "gravity": 800,
+    "flapVelocity": -300,
+    "terminalVelocity": 600,
+    "rotationUp": -25,
+    "rotationDownMax": 90,
+    "rotationSpeed": 180
+  },
+
+  "pipes": {
+    "width": 52,
+    "gapSize": 140,
+    "spacing": 350,
+    "initialSpeed": 120,
+    "speedIncrement": 15,
+    "maxSpeed": 300,
+    "speedMilestone": 5
+  },
+
+  "collision": {
+    "hitboxRadius": 12,
+    "invincibilityDuration": 1.5
+  },
+
+  "vfx": {
+    "particleLifeDuration": 0.33,
+    "scoreIndicatorDuration": 0.5,
+    "shakeDuration": 0.2,
+    "shakeMagnitude": 8
+  },
+
+  "audio": {
+    "musicVolume": 0.4
+  },
+
+  "gameLoop": {
+    "targetFps": 60
+  }
+}
