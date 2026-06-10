@@ -6,7 +6,7 @@ Implement Flappy Kiro as a single `index.html` file using HTML5 Canvas and vanil
 
 ## Tasks
 
-- [ ] 1. Scaffold the HTML file with canvas, config loading, and object pools
+- [x] 1. Scaffold the HTML file with canvas, config loading, and object pools
   - Create `index.html` with the full HTML boilerplate: `<canvas width="480" height="640">`, CSS viewport scaling (`max-width: 100vw; max-height: 100vh; object-fit: contain;`), and a `<noscript>` fallback message
   - At startup, fetch `game-config.json` and flatten all nested sections into a single `CONFIG` object using `Object.assign(CONFIG, json.canvas, json.physics, json.pipes, json.collision, json.vfx, json.audio, json.gameLoop)`; derive `CONFIG.FRAME_DURATION = 1000 / CONFIG.targetFps`
   - Declare the `GameState` object with all fields from the design data model: `state`, `ghosty`, `pipes`, `framesSinceLastSpawn`, `scrollSpeed`, `score`, `highScore`, `clouds`, `particles`, `scoreIndicators`, `shakeFrames`, `shakeX`, `shakeY`, `deathAnimFrames`, `flashFrames`, `audioUnlocked`, `frameCount`
