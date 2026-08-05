@@ -124,7 +124,175 @@
     function releaseIndicator(ind) { ind.active = false; }
 
     // =========================================================
-    // 6. Canvas / context setup with null-check
+    // 6. Asset_Loader
+    // =========================================================
+    const assets = {
+      ghostySheet: null,
+      ghostyImage: null,
+      jumpSound: null,
+      gameOverSound: null,
+      scoreSound: null,
+      music: null
+    };
+
+    let audioCtx = null;
+
+    // =========================================================
+    // 6a. Audio playback helpers
+    // =========================================================
+
+    /**
+     * Ensures AudioContext is created and resumed.
+     * Must be called from a user-interaction event handler.
+     */
+    function initAudioContext() {
+      if (!GameState.audioUnlocked) return;
+      if (!audioCtx) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (e) {
+          console.error('AudioContext creation failed:', e);
+          return;
+        }
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    /**
+     * Plays a decoded AudioBuffer from the beginning.
+     * Silently returns if buffer is null, audioCtx unavailable, or audio not unlocked.
+     * Creates a new BufferSourceNode each call (short sounds restart on every trigger).
+     */
+    function playSound(buffer) {
+      if (!buffer) return;
+      if (!GameState.audioUnlocked) return;
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const source = audioCtx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(audioCtx.destination);
+      source.start(0);
+    }
+
+    /** Play jump sound effect (on flap). */
+    function playJumpSound() {
+      playSound(assets.jumpSound);
+    }
+
+    /** Play score sound effect (on pipe passage). */
+    function playScoreSound() {
+      playSound(assets.scoreSound);
+    }
+
+    /** Play game over sound effect (on death transition). */
+    function playGameOverSound() {
+      playSound(assets.gameOverSound);
+    }
+
+    // =========================================================
+    // 8c. Background Music Control
+    // =========================================================
+
+    /**
+     * Start background music from the beginning of a new session.
+     * Sets volume, enables looping, resets playback position to 0, and plays.
+     * Silently swallows autoplay policy rejections.
+     */
+    function startMusic() {
+      if (!assets.music) return;
+      assets.music.volume = CONFIG.musicVolume;
+      assets.music.loop = true;
+      assets.music.currentTime = 0;
+      assets.music.play().catch(() => {});
+    }
+
+    /**
+     * Pause background music, preserving playback position for later resume.
+     */
+    function pauseMusic() {
+      if (!assets.music) return;
+      assets.music.pause();
+    }
+
+    /**
+     * Resume background music from where it was paused (no currentTime reset).
+     * Silently swallows autoplay policy rejections.
+     */
+    function resumeMusic() {
+      if (!assets.music) return;
+      assets.music.play().catch(() => {});
+    }
+
+    /**
+     * Stop background music and reset playback position to the beginning.
+     */
+    function stopMusic() {
+      if (!assets.music) return;
+      assets.music.pause();
+      assets.music.currentTime = 0;
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = (e) => reject(e);
+        img.src = src;
+      });
+    }
+
+    function loadAudioBuffer(src) {
+      return fetch(src)
+        .then(res => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.arrayBuffer();
+        })
+        .then(buf => {
+          if (!audioCtx) {
+            try {
+              audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+              throw new Error('AudioContext unavailable');
+            }
+          }
+          return audioCtx.decodeAudioData(buf);
+        });
+    }
+
+    const AssetLoader = {
+      load() {
+        const tasks = [
+          loadImage('assets/ghosty-sheet.png'),
+          loadImage('assets/ghosty.png'),
+          loadAudioBuffer('assets/jump.wav'),
+          loadAudioBuffer('assets/game_over.wav'),
+          loadAudioBuffer('assets/score.wav'),
+          Promise.resolve(new Audio('assets/music.mp3'))
+        ];
+
+        const keys = ['ghostySheet', 'ghostyImage', 'jumpSound', 'gameOverSound', 'scoreSound', 'music'];
+        const paths = ['assets/ghosty-sheet.png', 'assets/ghosty.png', 'assets/jump.wav', 'assets/game_over.wav', 'assets/score.wav', 'assets/music.mp3'];
+
+        return Promise.allSettled(tasks).then(results => {
+          for (let i = 0; i < results.length; i++) {
+            if (results[i].status === 'fulfilled') {
+              assets[keys[i]] = results[i].value;
+            } else {
+              console.error('Asset load failed: ' + paths[i] + ' \u2014 ' + results[i].reason);
+              assets[keys[i]] = null;
+            }
+          }
+          GameState.state = 'idle';
+        });
+      }
+    };
+
+    // =========================================================
+    // 7. Canvas / context setup with null-check
     // =========================================================
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -133,7 +301,7 @@
     }
 
     // =========================================================
-    // 7. Resize logic — maintain 480×640 aspect ratio
+    // 9. Resize logic — maintain 480×640 aspect ratio
     // =========================================================
     function resizeCanvas() {
       const scaleX = window.innerWidth / 480;
@@ -146,15 +314,887 @@
     resizeCanvas();
 
     // =========================================================
-    // 8. Bootstrap — fetch config, then wire asset loading and game loop
+    // 8. PhysicsEngine — pure function subsystem
+    // =========================================================
+    const PhysicsEngine = {
+      update(ghosty, dt) {
+        // 1. Apply gravity (always first, before position update)
+        ghosty.vy += CONFIG.gravity * dt;
+
+        // 2. Clamp terminal velocity (instant cap, not drag)
+        ghosty.vy = Math.min(ghosty.vy, CONFIG.terminalVelocity);
+
+        // 3. Save previous position for sub-frame interpolation
+        ghosty.prevY = ghosty.y;
+
+        // 4. Advance position
+        ghosty.y += ghosty.vy * dt;
+
+        // 5. Nose-down rotation while falling
+        if (ghosty.vy > 0) {
+          ghosty.rotation = Math.min(
+            ghosty.rotation + CONFIG.rotationSpeed * dt,
+            CONFIG.rotationDownMax
+          );
+        }
+
+        // 6. Ceiling clamp (kills velocity, not a collision event)
+        if (ghosty.y - CONFIG.hitboxRadius < 0) {
+          ghosty.y = CONFIG.hitboxRadius;
+          ghosty.vy = 0;
+        }
+
+        return ghosty;
+      },
+
+      applyFlap(ghosty) {
+        ghosty.vy = CONFIG.flapVelocity;
+        ghosty.rotation = CONFIG.rotationUp;
+        ghosty.flapAnimFrame = 2;
+        return ghosty;
+      }
+    };
+
+    // =========================================================
+    // 9. CollisionDetector — pure predicate functions
+    // =========================================================
+    function circleHitsRect(cx, cy, r, rect) {
+      const nearestX = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
+      const nearestY = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
+      const dx = nearestX - cx;
+      const dy = nearestY - cy;
+      return dx * dx + dy * dy < r * r;
+    }
+
+    const CollisionDetector = {
+      checkPipes(ghosty, pipes) {
+        const r = CONFIG.hitboxRadius;
+        const pipeWidth = CONFIG.pipeWidth;  // 52px
+        const playableHeight = CONFIG.height - CONFIG.scoreBarHeight;
+        for (let i = 0; i < pipes.length; i++) {
+          const pipe = pipes[i];
+          if (!pipe.active) continue;
+          const topPipeRect = { x: pipe.x, y: 0, w: pipeWidth, h: pipe.gapTop };
+          const bottomPipeRect = { x: pipe.x, y: pipe.gapBottom, w: pipeWidth, h: playableHeight - pipe.gapBottom };
+          if (circleHitsRect(ghosty.cx, ghosty.cy, r, topPipeRect)) return true;
+          if (circleHitsRect(ghosty.cx, ghosty.cy, r, bottomPipeRect)) return true;
+        }
+        return false;
+      },
+
+      checkBounds(ghosty) {
+        const r = CONFIG.hitboxRadius;
+        const topEdge = ghosty.cy - r;
+        const bottomEdge = ghosty.cy + r;
+        const floorY = CONFIG.height - CONFIG.scoreBarHeight;
+        if (topEdge < 0) return 'ceiling';
+        if (bottomEdge > floorY) return 'floor';
+        return null;
+      }
+    };
+
+    // =========================================================
+    // 9b. Collision dispatch — invincibility + detection
+    // =========================================================
+
+    /**
+     * Per-frame collision step for the Game_Loop update sequence.
+     * If invincible, decrements the counter and skips detection.
+     * Otherwise runs bounds and pipe checks; returns true on collision.
+     */
+    function collisionStep(ghosty, pipes) {
+      if (ghosty.invincibilityFrames > 0) {
+        ghosty.invincibilityFrames--;
+        return false;
+      }
+      if (CollisionDetector.checkBounds(ghosty) !== null) return true;
+      if (CollisionDetector.checkPipes(ghosty, pipes)) return true;
+      return false;
+    }
+
+    /**
+     * Sets invincibility frames on session start (idle → active transition).
+     * Converts CONFIG.invincibilityDuration (seconds) to frame count.
+     */
+    function setInvincibilityWindow() {
+      GameState.ghosty.invincibilityFrames = Math.round(
+        CONFIG.invincibilityDuration / (CONFIG.FRAME_DURATION / 1000)
+      );
+    }
+
+    // =========================================================
+    // 9c. Screen Shake VFX — linear decay
+    // =========================================================
+
+    /**
+     * Triggers screen shake. Called on collision (Dead_State transition).
+     * Initialises shakeFrames and shakeTotalFrames for linear decay.
+     */
+    function triggerShake() {
+      GameState.shakeFrames = Math.round(CONFIG.shakeDuration / (CONFIG.FRAME_DURATION / 1000));
+      GameState.shakeTotalFrames = GameState.shakeFrames;
+    }
+
+    /**
+     * Per-frame shake update. Computes linear-decay magnitude and random offsets.
+     * Resets offsets to exactly 0 when shake ends (avoids floating-point drift).
+     */
+    function updateShake() {
+      if (GameState.shakeFrames > 0) {
+        const mag = CONFIG.shakeMagnitude * (GameState.shakeFrames / GameState.shakeTotalFrames);
+        GameState.shakeX = (Math.random() * 2 - 1) * mag;
+        GameState.shakeY = (Math.random() * 2 - 1) * mag;
+        GameState.shakeFrames--;
+      } else {
+        GameState.shakeX = 0;
+        GameState.shakeY = 0;
+      }
+    }
+
+    // =========================================================
+    // 10. ScoreManager — scoring, high score persistence
+    // =========================================================
+    const ScoreManager = {
+      init() {
+        let stored = null;
+        try {
+          stored = localStorage.getItem('flappyKiroHighScore');
+        } catch (e) {
+          console.error('localStorage read failed:', e);
+        }
+        const parsed = parseInt(stored, 10);
+        GameState.highScore = (Number.isInteger(parsed) && parsed >= 0) ? parsed : 0;
+      },
+
+      checkPassage(ghosty, pipes) {
+        for (let i = 0; i < pipes.length; i++) {
+          const pipe = pipes[i];
+          if (!pipe.active || pipe.scored) continue;
+          if (ghosty.cx + CONFIG.hitboxRadius > pipe.x + CONFIG.pipeWidth) {
+            pipe.scored = true;
+            GameState.score++;
+            // Spawn +1 score indicator at Ghosty's position
+            spawnScoreIndicator();
+            // Speed increase at milestone multiples
+            if (GameState.score % CONFIG.speedMilestone === 0) {
+              GameState.scrollSpeed = Math.min(
+                GameState.scrollSpeed + CONFIG.speedIncrement,
+                CONFIG.maxSpeed
+              );
+            }
+            // Persist high score immediately when beaten
+            if (GameState.score > GameState.highScore) {
+              GameState.highScore = GameState.score;
+              try {
+                localStorage.setItem('flappyKiroHighScore', String(GameState.highScore));
+              } catch (e) {
+                console.error('High score save failed:', e);
+              }
+            }
+          }
+        }
+      },
+
+      reset() {
+        GameState.score = 0;
+      },
+
+      getScore() {
+        return GameState.score;
+      },
+
+      getHighScore() {
+        return GameState.highScore;
+      }
+    };
+
+    // =========================================================
+    // 11. Pipe spawning and scrolling
+    // =========================================================
+
+    /**
+     * Spawns a new pipe with randomised gap position.
+     * Uses acquirePipe() from the pool — skips silently if pool exhausted.
+     */
+    function spawnPipe() {
+      const pipe = acquirePipe();
+      if (!pipe) return;   // pool exhausted — skip silently
+
+      const playableHeight = CONFIG.height - CONFIG.scoreBarHeight;  // 600
+      const gapCentreMin = playableHeight * 0.25;   // 150px from top
+      const gapCentreMax = playableHeight * 0.75;   // 450px from top
+
+      const gapCentre = gapCentreMin + Math.random() * (gapCentreMax - gapCentreMin);
+      pipe.x          = CONFIG.width;
+      pipe.gapTop     = gapCentre - CONFIG.gapSize / 2;
+      pipe.gapBottom  = gapCentre + CONFIG.gapSize / 2;
+      pipe.scored     = false;
+      pipe.active     = true;
+    }
+
+    // Track the x position of the most recently spawned pipe's leading edge
+    let lastSpawnX = CONFIG.width || 480;
+
+    /**
+     * Per-frame pipe update: scroll all active pipes left, release off-screen pipes,
+     * and spawn new pipes based on distance-based spacing.
+     * @param {number} dt - delta time in seconds
+     */
+    function updatePipes(dt) {
+      // Scroll all active pipes left
+      for (let i = 0; i < pipePool.length; i++) {
+        if (!pipePool[i].active) continue;
+        pipePool[i].x -= GameState.scrollSpeed * dt;
+
+        // Release pipes that have fully exited left
+        if (pipePool[i].x + CONFIG.pipeWidth < 0) {
+          releasePipe(pipePool[i]);
+        }
+      }
+
+      // Update the reference x as pipes scroll
+      lastSpawnX -= GameState.scrollSpeed * dt;
+
+      // Spawn when the last pipe has moved CONFIG.spacing pixels to the left
+      if (lastSpawnX <= CONFIG.width - CONFIG.spacing) {
+        spawnPipe();
+        lastSpawnX = CONFIG.width;
+      }
+    }
+
+    // =========================================================
+    // 10a. Cloud initialisation and update
+    // =========================================================
+
+    /**
+     * Initialise 8 decorative clouds with random position, size, opacity, and speed.
+     * Speed is derived from opacity (parallax: more opaque = closer = faster).
+     */
+    function initClouds() {
+      for (let i = 0; i < 8; i++) {
+        const opacity = 0.3 + Math.random() * 0.5;
+        GameState.clouds.push({
+          x: Math.random() * CONFIG.width,
+          y: 20 + Math.random() * 300,
+          width: 60 + Math.random() * 80,
+          height: 30 + Math.random() * 40,
+          opacity: opacity,
+          speed: opacity * 2
+        });
+      }
+    }
+
+    /**
+     * Per-frame cloud scroll. Moves each cloud left by its speed (px/s) * dt.
+     * Wraps to right edge when fully off-screen left.
+     * @param {number} dt - delta time in seconds
+     */
+    function updateClouds(dt) {
+      for (let i = 0; i < GameState.clouds.length; i++) {
+        GameState.clouds[i].x -= GameState.clouds[i].speed * dt;
+        if (GameState.clouds[i].x + GameState.clouds[i].width < 0) {
+          GameState.clouds[i].x = CONFIG.width;
+        }
+      }
+    }
+
+    // =========================================================
+    // 10b. Particle trail and score indicator update
+    // =========================================================
+
+    /**
+     * Per-frame particle update: spawns one ghost trail particle at Ghosty's
+     * position (Active_State only) and advances all active particles.
+     * @param {number} dt - delta time in seconds
+     */
+    function updateParticles(dt) {
+      // Spawn one particle per active frame
+      if (GameState.state === 'active') {
+        const p = acquireParticle();
+        if (p) {
+          p.x       = GameState.ghosty.cx;
+          p.y       = GameState.ghosty.y;
+          p.radius  = 3 + Math.random() * 2;  // 3–5px
+          p.life    = Math.round(CONFIG.particleLifeDuration * CONFIG.targetFps);  // ~20 frames
+          p.maxLife = p.life;
+          p.vy      = -15;   // px/s upward drift
+          p.active  = true;
+        }
+      }
+
+      // Update all active particles
+      for (let i = 0; i < particlePool.length; i++) {
+        const part = particlePool[i];
+        if (!part.active) continue;
+        part.y   += part.vy * dt;
+        part.life -= 1;
+        if (part.life <= 0) part.active = false;
+      }
+    }
+
+    /**
+     * Spawns a "+1" score indicator at Ghosty's current position.
+     * Called once per score increment.
+     */
+    function spawnScoreIndicator() {
+      const ind = acquireIndicator();
+      if (ind) {
+        ind.x       = GameState.ghosty.cx;
+        ind.y       = GameState.ghosty.y - 20;
+        ind.life    = Math.round(CONFIG.scoreIndicatorDuration * CONFIG.targetFps);  // ~30 frames
+        ind.maxLife = ind.life;
+        ind.active  = true;
+      }
+    }
+
+    /**
+     * Per-frame score indicator update: moves indicators up and decrements life.
+     * @param {number} dt - delta time in seconds
+     */
+    function updateIndicators(dt) {
+      for (let i = 0; i < indicatorPool.length; i++) {
+        const ind = indicatorPool[i];
+        if (!ind.active) continue;
+        ind.y   -= 2 * dt * 60;  // 2px/frame upward drift, time-normalised
+        ind.life -= 1;
+        if (ind.life <= 0) ind.active = false;
+      }
+    }
+
+    // =========================================================
+    // 10c. InputHandler — event queue + state transitions
+    // =========================================================
+
+    const inputQueue = [];
+
+    /**
+     * Resets all game-world state for a new session.
+     * Called on dead→idle and idle→active transitions.
+     * High score is NEVER reset here.
+     */
+    function resetSession() {
+      // Ghosty
+      GameState.ghosty.x              = CONFIG.width * 0.25;
+      GameState.ghosty.y              = (CONFIG.height - CONFIG.scoreBarHeight) / 2;
+      GameState.ghosty.prevY          = GameState.ghosty.y;
+      GameState.ghosty.vy             = 0;
+      GameState.ghosty.rotation       = 0;
+      GameState.ghosty.flapAnimFrame  = 0;
+      GameState.ghosty.flashFrames    = 0;
+      GameState.ghosty.deathAnimFrames = 0;
+      GameState.ghosty.invincibilityFrames = 0;
+      GameState.ghosty.cx             = CONFIG.width * 0.25;
+      GameState.ghosty.cy             = (CONFIG.height - CONFIG.scoreBarHeight) / 2;
+
+      // Pipes — release all back to pool
+      for (let i = 0; i < pipePool.length; i++) pipePool[i].active = false;
+
+      // Particles + indicators — release all
+      for (let i = 0; i < particlePool.length; i++) particlePool[i].active = false;
+      for (let i = 0; i < indicatorPool.length; i++) indicatorPool[i].active = false;
+
+      // Scroll speed — reset to initial
+      GameState.scrollSpeed = CONFIG.initialSpeed;
+      lastSpawnX = CONFIG.width;
+
+      // Score — reset current; preserve highScore
+      GameState.score = 0;
+
+      // Shake
+      GameState.shakeFrames = 0;
+      GameState.shakeX = 0;
+      GameState.shakeY = 0;
+
+      // Frame counter
+      GameState.frameCount = 0;
+    }
+
+    /**
+     * Centralised state transition function.
+     * All state changes go through here — never mutate GameState.state directly elsewhere.
+     */
+    function transitionTo(newState) {
+      const prev = GameState.state;
+      GameState.state = newState;
+
+      if (newState === 'active' && prev === 'idle') {
+        resetSession();
+        setInvincibilityWindow();
+        startMusic();
+      } else if (newState === 'active' && prev === 'paused') {
+        resumeMusic();
+      } else if (newState === 'paused') {
+        pauseMusic();
+      } else if (newState === 'dead') {
+        GameState.ghosty.flashFrames = 3;
+        GameState.ghosty.deathAnimFrames = 20;
+        triggerShake();
+        playGameOverSound();
+        pauseMusic();
+      } else if (newState === 'idle' && prev === 'dead') {
+        resetSession();
+        ScoreManager.reset();
+        stopMusic();
+      }
+    }
+
+    /**
+     * Handles a single action from the input queue based on current game state.
+     * Invalid state/action combos are silently ignored (state machine guard pattern).
+     */
+    function handleAction(action) {
+      if (action === 'flap') {
+        if (GameState.state === 'idle') {
+          transitionTo('active');
+          return;
+        }
+        if (GameState.state === 'active') {
+          PhysicsEngine.applyFlap(GameState.ghosty);
+          playJumpSound();
+          return;
+        }
+        if (GameState.state === 'dead') {
+          transitionTo('idle');
+          return;
+        }
+        // 'paused' — flap is ignored
+      } else if (action === 'pause') {
+        if (GameState.state === 'active') {
+          transitionTo('paused');
+          return;
+        }
+        if (GameState.state === 'paused') {
+          transitionTo('active');
+          return;
+        }
+        // Other states — pause is ignored
+      }
+    }
+
+    const InputHandler = {
+      /**
+       * Attaches event listeners to the document and canvas.
+       * Pushes actions to inputQueue; sets audioUnlocked on first interaction.
+       */
+      attach(canvasEl) {
+        // Keyboard: spacebar → flap; Escape/P → pause/resume
+        document.addEventListener('keydown', function(e) {
+          if (e.repeat) return;
+
+          // Unlock audio on first interaction
+          if (!GameState.audioUnlocked) {
+            GameState.audioUnlocked = true;
+            initAudioContext();
+          }
+
+          if (e.code === 'Space') {
+            e.preventDefault();
+            inputQueue.push('flap');
+          } else if (e.code === 'Escape' || e.code === 'KeyP') {
+            inputQueue.push('pause');
+          }
+        });
+
+        // Mouse click on canvas → flap
+        canvasEl.addEventListener('mousedown', function() {
+          if (!GameState.audioUnlocked) {
+            GameState.audioUnlocked = true;
+            initAudioContext();
+          }
+          inputQueue.push('flap');
+        });
+
+        // Touch on canvas → flap (suppress synthetic click)
+        canvasEl.addEventListener('touchstart', function(e) {
+          e.preventDefault();
+          if (!GameState.audioUnlocked) {
+            GameState.audioUnlocked = true;
+            initAudioContext();
+          }
+          inputQueue.push('flap');
+        }, { passive: false });
+      },
+
+      /**
+       * Drains the input queue at the top of each frame.
+       * Called before physics in the update function.
+       */
+      drain() {
+        while (inputQueue.length) {
+          handleAction(inputQueue.shift());
+        }
+      }
+    };
+
+    // =========================================================
+    // 10. Renderer — layered draw pass
+    // =========================================================
+    const SPRITE_FRAMES = {
+      idle:  [0, 32, 64],
+      flap:  [96, 128],
+      death: [160, 192]
+    };
+
+    function getGhostyFrameX(ghosty, gameState) {
+      if (gameState.state === 'dead') {
+        return ghosty.flashFrames > 0
+          ? SPRITE_FRAMES.death[0]
+          : SPRITE_FRAMES.death[1];
+      }
+      if (ghosty.flapAnimFrame > 0) {
+        const idx = ghosty.flapAnimFrame > 1 ? 0 : 1;
+        return SPRITE_FRAMES.flap[idx];
+      }
+      const idleIdx = Math.floor((gameState.frameCount / 7.5) % 3);
+      return SPRITE_FRAMES.idle[idleIdx];
+    }
+
+    const Renderer = {
+      draw(ctx, gameState, assets, alpha) {
+        const canvasWidth = 480;
+        const canvasHeight = CONFIG.height || 640;
+        const scoreBarHeight = CONFIG.scoreBarHeight || 40;
+        const playableHeight = canvasHeight - scoreBarHeight;
+        const pipeWidth = CONFIG.pipeWidth || 52;
+        const ghosty = gameState.ghosty;
+
+        // --- Screen shake wrap (outer save/restore) ---
+        ctx.save();
+        ctx.translate(gameState.shakeX, gameState.shakeY);
+
+        // 1. Background fill
+        ctx.fillStyle = CONFIG.bgColor || '#87CEEB';
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+        // 2. Clouds with per-cloud globalAlpha and horizontal scroll
+        for (let i = 0; i < gameState.clouds.length; i++) {
+          const cloud = gameState.clouds[i];
+          ctx.globalAlpha = cloud.opacity;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.roundRect(cloud.x, cloud.y, cloud.width, cloud.height, 12);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1.0;
+
+        // 3. Pipe pairs with caps
+        ctx.fillStyle = CONFIG.pipeColor || '#4CAF50';
+        for (let i = 0; i < pipePool.length; i++) {
+          const pipe = pipePool[i];
+          if (!pipe.active) continue;
+
+          // Top pipe body
+          ctx.fillRect(pipe.x, 0, pipeWidth, pipe.gapTop);
+
+          // Top pipe cap (darker green, 8px tall, extends 4px each side)
+          ctx.fillStyle = '#388E3C';
+          ctx.fillRect(pipe.x - 4, pipe.gapTop - 8, pipeWidth + 8, 8);
+          ctx.fillStyle = CONFIG.pipeColor || '#4CAF50';
+
+          // Bottom pipe body
+          ctx.fillRect(pipe.x, pipe.gapBottom, pipeWidth, playableHeight - pipe.gapBottom);
+
+          // Bottom pipe cap
+          ctx.fillStyle = '#388E3C';
+          ctx.fillRect(pipe.x - 4, pipe.gapBottom, pipeWidth + 8, 8);
+          ctx.fillStyle = CONFIG.pipeColor || '#4CAF50';
+        }
+
+        // 4. Ghost trail particles (semi-transparent white arcs)
+        ctx.fillStyle = '#FFFFFF';
+        for (let i = 0; i < particlePool.length; i++) {
+          const p = particlePool[i];
+          if (!p.active) continue;
+          ctx.globalAlpha = p.life / p.maxLife;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1.0;
+
+        // 5. Ghosty — interpolated position + rotation + fallback chain
+        renderY = ghosty.prevY + (ghosty.y - ghosty.prevY) * alpha;
+
+        // Invincibility: 50% opacity
+        if (ghosty.invincibilityFrames > 0) ctx.globalAlpha = 0.5;
+
+        ctx.save();
+        ctx.translate(ghosty.cx, renderY);
+        ctx.rotate(ghosty.rotation * Math.PI / 180);
+
+        if (assets.ghostySheet) {
+          const frameX = getGhostyFrameX(ghosty, gameState);
+          ctx.drawImage(assets.ghostySheet, frameX, 0, 32, 32, -16, -16, 32, 32);
+        } else if (assets.ghostyImage) {
+          ctx.drawImage(assets.ghostyImage, -16, -16, 32, 32);
+        } else {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(0, 0, 16, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        ctx.globalAlpha = 1.0;
+
+        // 6. Score indicators (+1 floaters) as yellow fillText
+        ctx.font = '16px monospace';
+        ctx.fillStyle = '#FFD700';
+        for (let i = 0; i < indicatorPool.length; i++) {
+          const ind = indicatorPool[i];
+          if (!ind.active) continue;
+          ctx.globalAlpha = ind.life / ind.maxLife;
+          ctx.fillText('+1', ind.x - 8, ind.y);
+        }
+        ctx.globalAlpha = 1.0;
+
+        // 7. Score bar strip at bottom (monospace 18px, centred)
+        ctx.fillStyle = '#2C3E50';
+        ctx.fillRect(0, canvasHeight - scoreBarHeight, canvasWidth, scoreBarHeight);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '18px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(
+          'Score: ' + gameState.score + ' | High: ' + gameState.highScore,
+          canvasWidth / 2,
+          canvasHeight - scoreBarHeight / 2
+        );
+
+        // 8. Overlays (start screen, pause screen, game over screen)
+        if (gameState.state === 'idle') {
+          // Start screen overlay
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+          ctx.fillRect(0, 0, canvasWidth, playableHeight);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 36px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('FLAPPY KIRO', canvasWidth / 2, playableHeight * 0.35);
+
+          ctx.font = '20px monospace';
+          ctx.fillStyle = '#FFD700';
+          ctx.fillText('Best: ' + gameState.highScore, canvasWidth / 2, playableHeight * 0.48);
+
+          // Pulsing instruction text
+          const pulse = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(gameState.frameCount * 0.07));
+          ctx.globalAlpha = pulse;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '16px monospace';
+          ctx.fillText('Tap or press Space to start', canvasWidth / 2, playableHeight * 0.62);
+          ctx.globalAlpha = 1.0;
+
+        } else if (gameState.state === 'paused') {
+          // Pause overlay
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+          ctx.fillRect(0, 0, canvasWidth, playableHeight);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 24px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Paused', canvasWidth / 2, playableHeight * 0.4);
+
+          ctx.font = '16px monospace';
+          ctx.fillText('press Escape or P to resume', canvasWidth / 2, playableHeight * 0.55);
+
+        } else if (gameState.state === 'dead') {
+          // Game over overlay (only show after death animation completes)
+          if (ghosty.flashFrames <= 0 && ghosty.deathAnimFrames <= 0) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.fillRect(0, 0, canvasWidth, playableHeight);
+
+            ctx.fillStyle = '#E74C3C';
+            ctx.font = 'bold 36px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('GAME OVER', canvasWidth / 2, playableHeight * 0.3);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '24px monospace';
+            ctx.fillText('Score: ' + gameState.score, canvasWidth / 2, playableHeight * 0.43);
+
+            if (gameState.score >= gameState.highScore && gameState.score > 0) {
+              ctx.fillStyle = '#FFD700';
+              ctx.font = 'bold 20px monospace';
+              ctx.fillText('NEW BEST!', canvasWidth / 2, playableHeight * 0.54);
+            } else {
+              ctx.fillStyle = '#FFD700';
+              ctx.font = '20px monospace';
+              ctx.fillText('Best: ' + gameState.highScore, canvasWidth / 2, playableHeight * 0.54);
+            }
+
+            // Pulsing restart text
+            const pulse = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(gameState.frameCount * 0.07));
+            ctx.globalAlpha = pulse;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '16px monospace';
+            ctx.fillText('Tap or press Space to restart', canvasWidth / 2, playableHeight * 0.67);
+            ctx.globalAlpha = 1.0;
+          }
+        }
+
+        // Reset text alignment defaults
+        ctx.textAlign = 'start';
+        ctx.textBaseline = 'alphabetic';
+
+        // --- End screen shake wrap ---
+        ctx.restore();
+      }
+    };
+
+    // =========================================================
+    // 11. Game Loop — fixed-timestep accumulator with rAF
+    // =========================================================
+
+    /**
+     * Per-frame update function. Runs the full logical-frame sequence.
+     * Called once per CONFIG.FRAME_DURATION accumulation.
+     */
+    function update() {
+      const dt = CONFIG.FRAME_DURATION / 1000; // dt in seconds
+
+      // 1. InputHandler — drain queue, apply state transitions
+      InputHandler.drain();
+
+      // 2. PhysicsEngine — only if active
+      if (GameState.state === 'active') {
+        PhysicsEngine.update(GameState.ghosty, dt);
+        // Sync collision coords after physics
+        GameState.ghosty.cx = GameState.ghosty.x;
+        GameState.ghosty.cy = GameState.ghosty.y;
+      }
+
+      // 3. Pipe scroll — only if active
+      if (GameState.state === 'active') {
+        updatePipes(dt);
+      }
+
+      // 4. Clouds — in active and idle (slowly in idle)
+      if (GameState.state === 'active' || GameState.state === 'idle') {
+        updateClouds(dt);
+      }
+
+      // 5. Particles — always (handles spawn guard internally)
+      updateParticles(dt);
+
+      // 6. Score indicators — always
+      updateIndicators(dt);
+
+      // 7. Screen shake — always (decrements if shaking)
+      updateShake();
+
+      // 8. Collision detection — only if active
+      if (GameState.state === 'active') {
+        if (collisionStep(GameState.ghosty, pipePool)) {
+          transitionTo('dead');
+        }
+      }
+
+      // 9. ScoreManager — only if active
+      if (GameState.state === 'active') {
+        ScoreManager.checkPassage(GameState.ghosty, pipePool);
+      }
+
+      // 10. Frame count — always
+      GameState.frameCount++;
+
+      // Death animation tick (flap anim decrement + death rotation)
+      if (GameState.state === 'dead') {
+        if (GameState.ghosty.flashFrames > 0) {
+          GameState.ghosty.flashFrames--;
+        } else if (GameState.ghosty.deathAnimFrames > 0) {
+          GameState.ghosty.rotation += 15;
+          GameState.ghosty.deathAnimFrames--;
+        }
+      }
+
+      // Flap animation countdown (active state)
+      if (GameState.ghosty.flapAnimFrame > 0) {
+        GameState.ghosty.flapAnimFrame--;
+      }
+    }
+
+    const GameLoop = {
+      lastTimestamp: 0,
+      accumulator: 0,
+      rafId: 0,
+
+      tick(timestamp) {
+        if (GameLoop.lastTimestamp === 0) {
+          GameLoop.lastTimestamp = timestamp;
+        }
+
+        // Cap deltaTime at 100ms to prevent spiral of death
+        const deltaTime = Math.min(timestamp - GameLoop.lastTimestamp, 100);
+        GameLoop.lastTimestamp = timestamp;
+        GameLoop.accumulator += deltaTime;
+
+        // Fixed-timestep update (one or more logical frames per render frame)
+        while (GameLoop.accumulator >= CONFIG.FRAME_DURATION) {
+          update();
+          GameLoop.accumulator -= CONFIG.FRAME_DURATION;
+        }
+
+        // Sub-frame interpolation alpha for smooth rendering
+        const alpha = GameLoop.accumulator / CONFIG.FRAME_DURATION;
+        Renderer.draw(ctx, GameState, assets, alpha);
+
+        GameLoop.rafId = requestAnimationFrame(GameLoop.tick);
+      },
+
+      start() {
+        GameLoop.lastTimestamp = 0;
+        GameLoop.accumulator = 0;
+        GameLoop.rafId = requestAnimationFrame(GameLoop.tick);
+      },
+
+      stop() {
+        cancelAnimationFrame(GameLoop.rafId);
+      }
+    };
+
+    // =========================================================
+    // 12. Bootstrap — fetch config, then wire asset loading and game loop
     // =========================================================
     async function bootstrap() {
       const res = await fetch('game-config.json');
       const json = await res.json();
       Object.assign(CONFIG, json.canvas, json.physics, json.pipes, json.collision, json.vfx, json.audio, json.gameLoop);
+      // Fix key collision: pipes.width (52) overwrites canvas.width (480)
+      // After flatten, CONFIG.width === 52 (from pipes section, last assigned)
+      CONFIG.pipeWidth = CONFIG.width;  // preserve pipe width as 52
+      CONFIG.width = json.canvas.width; // restore canvas width to 480
       CONFIG.FRAME_DURATION = 1000 / CONFIG.targetFps;
-      // Asset loading and game loop will be wired in later tasks
+
+      // Initialise lastSpawnX now that CONFIG.width is available
+      lastSpawnX = CONFIG.width;
+
+      // Initialise scrollSpeed to the configured initial value
+      GameState.scrollSpeed = CONFIG.initialSpeed;
+
+      // Initialise ScoreManager (reads high score from localStorage)
+      ScoreManager.init();
+
+      // Initialise parallax clouds
+      initClouds();
+
       console.log('Config loaded:', CONFIG);
+      await AssetLoader.load();
+
+      // Attach input listeners
+      InputHandler.attach(canvas);
+
+      // Set initial Ghosty position for idle state display
+      GameState.ghosty.x = CONFIG.width * 0.25;
+      GameState.ghosty.y = (CONFIG.height - CONFIG.scoreBarHeight) / 2;
+      GameState.ghosty.prevY = GameState.ghosty.y;
+      GameState.ghosty.cx = GameState.ghosty.x;
+      GameState.ghosty.cy = GameState.ghosty.y;
+
+      // Start the game loop
+      GameLoop.start();
     }
     bootstrap();
   </script>

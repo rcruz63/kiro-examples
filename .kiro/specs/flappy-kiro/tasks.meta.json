@@ -1,0 +1,922 @@
+{
+  "pbtResults": {
+    "3.2 Write property test for Euler integration (Property 1)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782736282115
+    },
+    "3.6 Write property test for nose-down rotation cap (Property 4)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782736287723
+    },
+    "2.2 Write property test for null asset handling (Property 16)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782736322301
+    },
+    "3.3 Write property test for terminal velocity (Property 2)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782736334429
+    },
+    "3.5 Write property test for flap override (Property 3)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782736382397
+    },
+    "4.2 Write property test for AABB vs circle geometry (Property 14)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782736500604
+    },
+    "5.4 Write property test for high score non-decreasing (Property 8)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782736534154
+    },
+    "5.3 Write property test for score increment idempotency (Property 7)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782736559875
+    },
+    "5.2 Write property test for invalid high score initialisation (Property 6)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782736731683
+    },
+    "5.5 Write property test for score reset on Dead→Idle (Property 9)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782800594491
+    },
+    "5.6 Write property test for score frozen in pause (Property 10)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782800609237
+    },
+    "4.4 Write property test for invincibility suppression (Property 15)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782800641279
+    },
+    "7.2 Write property test for sub-frame interpolation (Property 5)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782801407701
+    },
+    "7.4 Write property test for cloud scroll speed proportional to opacity (Property 13)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782801418382
+    },
+    "9.3 Write property test for scroll speed bounded and correct (Property 12)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782801426061
+    },
+    "9.2 Write property test for pipe gap within bounds (Property 11)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782801428282
+    },
+    "7.7 Write property test for particle lifetime decrement (Property 17)": {
+      "status": "passed",
+      "lastRunTimestamp": 1782801657634
+    }
+  },
+  "executionHistory": {
+    "2.1 Write the `AssetLoader.load()` function": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730472790
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730504977
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782731200782
+      }
+    ],
+    "2.2 Write property test for null asset handling (Property 16)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473135
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782731212380
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732202240
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732226411
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736397022
+      }
+    ],
+    "3.1 Write the `PhysicsEngine.update(ghosty, dt)` pure function": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473182
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730505840
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782731201394
+      }
+    ],
+    "3.2 Write property test for Euler integration (Property 1)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473244
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782731213002
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732202364
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732227129
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736397628
+      }
+    ],
+    "3.3 Write property test for terminal velocity (Property 2)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473308
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782731213686
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732202421
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732227800
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736398418
+      }
+    ],
+    "3.4 Implement flap input application in Physics_Engine": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473357
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730506923
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782731202358
+      }
+    ],
+    "3.5 Write property test for flap override (Property 3)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473399
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782731214393
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732202477
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732228577
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736399060
+      }
+    ],
+    "3.6 Write property test for nose-down rotation cap (Property 4)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473451
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782731215118
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732202523
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732229314
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736399869
+      }
+    ],
+    "4.1 Write `CollisionDetector.checkPipes(ghosty, pipes)` and `CollisionDetector.checkBounds(ghosty)`": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473507
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730508084
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782731203181
+      }
+    ],
+    "4.2 Write property test for AABB vs circle geometry (Property 14)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473602
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732202581
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736408459
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736744997
+      }
+    ],
+    "4.3 Integrate invincibility window into Game_Loop collision dispatch": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473650
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732202635
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736409103
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736745831
+      }
+    ],
+    "4.4 Write property test for invincibility suppression (Property 15)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473705
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732202682
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736761936
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801096120
+      }
+    ],
+    "5.1 Write Score_Manager with localStorage persistence": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473748
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730508987
+      },
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782731203931
+      }
+    ],
+    "5.2 Write property test for invalid high score initialisation (Property 6)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473839
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732202732
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736409904
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736746566
+      }
+    ],
+    "5.3 Write property test for score increment idempotency (Property 7)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473882
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732202794
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736410605
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736747377
+      }
+    ],
+    "5.4 Write property test for high score non-decreasing (Property 8)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473946
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732202890
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736411333
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736748203
+      }
+    ],
+    "5.5 Write property test for score reset on Dead→Idle (Property 9)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730473990
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732202941
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736760556
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801098560
+      }
+    ],
+    "5.6 Write property test for score frozen in pause (Property 10)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730474040
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203018
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736761183
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801096874
+      }
+    ],
+    "6. Checkpoint — Core logic complete": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730474090
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203057
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801889852
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801934779
+      }
+    ],
+    "7.1 Write the layered `Renderer.draw(ctx, gameState, assets, alpha)` function": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730474154
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203126
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736766213
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801097853
+      }
+    ],
+    "7.2 Write property test for sub-frame interpolation (Property 5)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730474199
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203227
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801324009
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801566276
+      }
+    ],
+    "7.3 Implement parallax cloud rendering and scrolling": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730474266
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203291
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801109188
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801315334
+      }
+    ],
+    "7.4 Write property test for cloud scroll speed proportional to opacity (Property 13)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730474316
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203359
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801324826
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801567126
+      }
+    ],
+    "7.5 Implement screen shake VFX with linear decay": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730474435
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203424
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801109761
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801315999
+      }
+    ],
+    "7.6 Implement particle trail system (ghost trail + score indicators)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730474544
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203473
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801110566
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801317068
+      }
+    ],
+    "7.7 Write property test for particle lifetime decrement (Property 17)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730474650
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203525
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801578804
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801669995
+      }
+    ],
+    "8.1 Write `InputHandler.attach(canvas, gameState)` with event listeners": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730474727
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203778
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801325532
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801565307
+      }
+    ],
+    "8.2 Implement Web Audio playback for sound effects": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730474777
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203842
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801111478
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801317865
+      }
+    ],
+    "8.3 Implement background music control": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730474843
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203893
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801112236
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801318718
+      }
+    ],
+    "9.1 Implement pipe spawn and scroll logic": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730474933
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203946
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736766996
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801095467
+      }
+    ],
+    "9.2 Write property test for pipe gap within bounds (Property 11)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730475039
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732203998
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801326477
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801568205
+      }
+    ],
+    "9.3 Write property test for scroll speed bounded and correct (Property 12)": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730475083
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732204054
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801327304
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801568974
+      }
+    ],
+    "9.4 Implement the fixed-timestep Game_Loop with `requestAnimationFrame`": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730475147
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732204100
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801675184
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801878632
+      }
+    ],
+    "10.1 Wire game state transitions and overlay rendering": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730475206
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732204200
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801675977
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801879288
+      }
+    ],
+    "10.2 Implement death animation sequence": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730475247
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732204243
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801676721
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801880340
+      }
+    ],
+    "11. Checkpoint — Full integration": [
+      {
+        "executionId": "16a4a3f6-2b89-4a5d-bec9-bac161d77abf",
+        "chatSessionId": "sess_36f8ee9a-dfae-4794-b098-c220e6ecb65c",
+        "timestamp": 1782730475414
+      },
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782732204306
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801939097
+      },
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782802033596
+      }
+    ],
+    "2. Implement Asset_Loader": [
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736397085
+      }
+    ],
+    "3. Implement Physics_Engine": [
+      {
+        "executionId": "3cb62e5f-8510-4e56-b7da-135c260cd66e",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782736399941
+      }
+    ],
+    "4. Implement Collision_Detector": [
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801096218
+      }
+    ],
+    "5. Implement Score_Manager": [
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801098640
+      }
+    ],
+    "8. Implement Input_Handler and Audio": [
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801565400
+      }
+    ],
+    "7. Implement Renderer": [
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801670140
+      }
+    ],
+    "9. Implement pipe spawning, scrolling, and Game_Loop": [
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801878715
+      }
+    ],
+    "10. Implement Game State Management and Overlays": [
+      {
+        "executionId": "4452c362-719d-4ef9-9ae5-ce1376a1c704",
+        "chatSessionId": "sess_1f2ef78c-4757-48d0-bd16-114973f5181b",
+        "timestamp": 1782801880434
+      }
+    ]
+  }
+}
